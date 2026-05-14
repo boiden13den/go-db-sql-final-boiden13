@@ -53,6 +53,7 @@ func (s ParcelStore) GetByClient(client int) ([]Parcel, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	// заполните срез Parcel данными из таблицы
 	var res []Parcel
 	var parcel Parcel
@@ -63,7 +64,9 @@ func (s ParcelStore) GetByClient(client int) ([]Parcel, error) {
 		}
 		res = append(res, parcel)
 	}
-	defer rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	return res, nil
 }

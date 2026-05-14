@@ -50,10 +50,7 @@ func TestAddGetDelete(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, res)
 	assert.Equal(t, id, res.Number)
-	assert.Equal(t, parcel.Client, res.Client)
-	assert.Equal(t, parcel.Status, res.Status)
-	assert.Equal(t, parcel.Address, res.Address)
-	assert.Equal(t, parcel.CreatedAt, res.CreatedAt)
+	assert.Equal(t, parcel, res)
 
 	// delete
 	// удалите добавленную посылку, убедитесь в отсутствии ошибки
@@ -107,7 +104,9 @@ func TestSetStatus(t *testing.T) {
 	require.NotEmpty(t, id)
 	// set status
 	// обновите статус, убедитесь в отсутствии ошибки
-	store.SetStatus(id, ParcelStatusSent)
+	err = store.SetStatus(id, ParcelStatusSent)
+	require.NoError(t, err)
+
 	// check
 	// получите добавленную посылку и убедитесь, что статус обновился
 	res, err := store.Get(id)
@@ -163,12 +162,10 @@ func TestGetByClient(t *testing.T) {
 	for _, parcel := range storedParcels {
 		// в parcelMap лежат добавленные посылки, ключ - идентификатор посылки, значение - сама посылка
 		// убедитесь, что все посылки из storedParcels есть в parcelMap
+		value, exists := parcelMap[parcel.Number]
+		require.True(t, exists)
 		// убедитесь, что значения полей полученных посылок заполнены верно
-		assert.Equal(t, parcelMap[parcel.Number].Number, parcel.Number)
-		assert.Equal(t, parcelMap[parcel.Number].Client, parcel.Client)
-		assert.Equal(t, parcelMap[parcel.Number].Status, parcel.Status)
-		assert.Equal(t, parcelMap[parcel.Number].Address, parcel.Address)
-		assert.Equal(t, parcelMap[parcel.Number].CreatedAt, parcel.CreatedAt)
+		assert.Equal(t, value, parcel)
 
 	}
 }
